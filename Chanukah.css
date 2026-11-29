@@ -2242,12 +2242,21 @@ body.section_branch #formContainer.ch-wizard-ready .ch-donate-tiles .form-error-
 
 /* --- MOBILE-ONLY MODAL POLISH (Zero Effect on Desktop) --- */
 @media (max-width: 649px) {
+  /* Use dynamic viewport height (dvh) so iOS bottom browser bar never covers the modal footer */
   body.section_branch #formContainer.ch-wizard-ready {
+    height: 100vh !important;
+    height: 100dvh !important;
     padding: 10px 8px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
   }
 
   body.section_branch #formContainer.ch-wizard-ready form.userform-form {
-    max-height: 92vh !important;
+    min-height: 0 !important;
+    max-height: 86vh !important;
+    max-height: calc(100dvh - 20px) !important;
+    margin: 0 auto !important;
   }
 
   /* Compact Header */
@@ -2265,7 +2274,13 @@ body.section_branch #formContainer.ch-wizard-ready .ch-donate-tiles .form-error-
   }
 
   /* Tighter Vertical Spacing for Contact & Payment Steps */
+  /* Force flex body to shrink so .ch-modal-footer stays pinned and visible on iOS */
   body.section_branch #formContainer.ch-wizard-ready .form-all {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
     padding: 14px 16px !important;
   }
 
@@ -2280,11 +2295,13 @@ body.section_branch #formContainer.ch-wizard-ready .ch-donate-tiles .form-error-
     margin-bottom: 3px !important;
   }
 
+  /* 16px minimum prevents iOS WebKit from auto-zooming on focus / AutoFill */
   body.section_branch #formContainer.ch-wizard-ready .form-textbox,
   body.section_branch #formContainer.ch-wizard-ready .form-dropdown,
-  body.section_branch #formContainer.ch-wizard-ready .form-textarea {
+  body.section_branch #formContainer.ch-wizard-ready .form-textarea,
+  body.section_branch #formContainer.ch-wizard-ready .ch-donate-tiles .form-radio-other-input {
     padding: 8px 10px !important;
-    font-size: 14px !important;
+    font-size: 16px !important;
   }
 
   body.section_branch #formContainer.ch-wizard-ready .form-sub-label {
@@ -2337,7 +2354,7 @@ body.section_branch #formContainer.ch-wizard-ready .ch-donate-tiles .form-error-
     min-width: 0 !important;
     height: 39px !important;
     padding: 8px 6px !important;
-    font-size: 13px !important;
+    font-size: 16px !important;
     text-align: center !important;
     box-sizing: border-box !important;
   }
@@ -3495,13 +3512,37 @@ body:has(#RegisterSinglePage) #cco_body.ch-ev-modal-ready > .vertical_padding {
     font-size: 19px;
   }
   body:has(#RegisterSinglePage) #cco_body.ch-ev-modal-ready {
+    height: 100vh !important;
+    height: 100dvh !important;
     padding: 10px 8px !important;
+    overflow: hidden !important;
+  }
+  body:has(#RegisterSinglePage) #cco_body.ch-ev-modal-ready > .vertical_padding {
+    max-height: 86vh !important;
+    max-height: calc(100dvh - 20px) !important;
+    margin: 0 auto !important;
   }
   #RegisterSinglePage {
-    max-height: 92vh !important;
+    min-height: 0 !important;
+    max-height: 86vh !important;
+    max-height: calc(100dvh - 20px) !important;
   }
+  /* Keep flex: 0 1 auto so short steps still shrink-wrap; only add iOS momentum scrolling */
   #cco_body.ch-ev-modal-ready #RegisterBody {
+    flex: 0 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
     padding: 14px 16px !important;
+  }
+  #RegisterSinglePage input[type="text"],
+  #RegisterSinglePage input[type="email"],
+  #RegisterSinglePage input[type="tel"],
+  #RegisterSinglePage input[type="number"],
+  #RegisterSinglePage select,
+  #RegisterSinglePage textarea {
+    font-size: 16px !important;
   }
   #AdditionalInformation .form-multiple-column {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
