@@ -498,13 +498,6 @@ function initEventModalWizard() {
     const ul = form ? form.querySelector("ul.form-section") : null;
     if (!formContainer || !form || !ul) return;
 
-    // Closed-form handling: ChabadOne renders "This form is currently closed."
-    // on a closed form (yellow banner above the form). Detect it once; the
-    // wizard then shows a closed notice instead of the steps, for every form,
-    // so a closed form can never be filled in. (The banner sits above the
-    // form, so check the whole page, not just the form container.)
-    const isFormClosed = /this form is currently closed/i.test(document.body.textContent || "");
-
     // Fix browser Back-button "Please Wait..." stuck submit button
     window.addEventListener("pageshow", () => {
       form.querySelectorAll(".form-submit-button").forEach((btn) => {
@@ -925,14 +918,6 @@ function initEventModalWizard() {
     `;
     form.insertBefore(header, form.firstChild);
 
-    // Closed notice (hidden unless the form is closed); sits under the modal
-    // header, where the steps would be.
-    const closedNotice = document.createElement("div");
-    closedNotice.className = "ch-closed-notice";
-    closedNotice.textContent = "This form is now closed.";
-    closedNotice.hidden = true;
-    form.insertBefore(closedNotice, ul);
-
     // Pinned Footer (Back + Next on Same Line, Big Centered Register)
     const footer = document.createElement("div");
     footer.className = "ch-modal-footer";
@@ -989,7 +974,6 @@ function initEventModalWizard() {
     }
 
     function renderStep() {
-      if (isFormClosed) return;
       clearInlineErrors();
       const stepNum = activeSteps[currentIdx];
 
@@ -1069,26 +1053,7 @@ function initEventModalWizard() {
       }
     });
 
-    function showClosedForm() {
-      [1, 2, 3, 4].forEach((n) => {
-        steps[n].forEach((li) => li.classList.add("ch-step-hidden"));
-      });
-      if (stepLabel) stepLabel.textContent = "";
-      closedNotice.hidden = false;
-      nextBtn.disabled = true;
-      nextBtn.style.display = "inline-block";
-      backBtn.style.visibility = "hidden";
-      if (realSubmit) realSubmit.style.display = "none";
-      if (scrollBody) scrollBody.scrollTop = 0;
-      formContainer.classList.add("ch-modal-open");
-      document.body.style.overflow = "hidden";
-    }
-
     document.getElementById("ch-open-rsvp").addEventListener("click", () => {
-      if (isFormClosed) {
-        showClosedForm();
-        return;
-      }
       currentIdx = 0;
       renderStep();
       formContainer.classList.add("ch-modal-open");
@@ -1112,14 +1077,10 @@ function initEventModalWizard() {
     const isParadeSignup =
       /7632246/.test(window.location.pathname + window.location.search);
     if (isParadeSignup) {
-      if (isFormClosed) {
-        showClosedForm();
-      } else {
-        currentIdx = 0;
-        renderStep();
-        formContainer.classList.add("ch-modal-open");
-        document.body.style.overflow = "hidden";
-      }
+      currentIdx = 0;
+      renderStep();
+      formContainer.classList.add("ch-modal-open");
+      document.body.style.overflow = "hidden";
     }
   }
 
@@ -1515,16 +1476,6 @@ function initEventModalWizard() {
   const regHeader = document.getElementById("RegisterHeader");
   const regBody = document.getElementById("RegisterBody");
   if (!contentBody || !ccoBody || !regHeader || !regBody) return;
-
-  // Closed-form handling: same ChabadOne "This form is currently closed."
-  // notice as the Form Builder pages. When closed, opening the modal shows
-  // the notice with Next grayed out instead of the ticket steps.
-  const isEvClosed = /this form is currently closed/i.test(document.body.textContent || "");
-  const evClosedNotice = document.createElement("div");
-  evClosedNotice.className = "ch-closed-notice";
-  evClosedNotice.textContent = "This form is now closed.";
-  evClosedNotice.hidden = true;
-  regBody.insertBefore(evClosedNotice, regBody.firstChild);
 
   // 1. Pull Event Details from ChabadOne's RegisterHeader
   const titleText = (regHeader.querySelector(".event_name")?.textContent || "Event Registration").trim();
@@ -2060,7 +2011,6 @@ function initEventModalWizard() {
   };
 
   const renderStep = (step) => {
-    if (isEvClosed) return;
     currentStep = step;
     stepLabel.textContent = stepNames[step];
     form.setAttribute("data-ch-step", String(step));
@@ -2125,18 +2075,6 @@ function initEventModalWizard() {
 
   // Open / Close Modal
   const openModal = () => {
-    if (isEvClosed) {
-      [perfEl, secItems, addInfo, summaryEl, resInfo, paymentEl, buttonsEl].forEach((el) => el?.classList.add("ch-ev-hidden"));
-      const submitWrap = document.getElementById("SubmitButton_wrapper");
-      if (submitWrap) submitWrap.style.setProperty("display", "none", "important");
-      evClosedNotice.hidden = false;
-      stepLabel.textContent = "";
-      nextBtn.disabled = true;
-      backBtn.style.visibility = "hidden";
-      ccoBody.classList.add("ch-modal-open");
-      document.body.style.overflow = "hidden";
-      return;
-    }
     renderStep(0);
     ccoBody.classList.add("ch-modal-open");
     document.body.style.overflow = "hidden";
